@@ -21,7 +21,7 @@ public class SecureConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth.requestMatchers( "/swagger-ui/**",
-                                "/v3/api-docs/**")
+                                "/v3/api-docs/**", "/swagger-ui.html")
                         .permitAll()
                         .anyRequest()
                         .authenticated())

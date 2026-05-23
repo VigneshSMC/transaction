@@ -6,6 +6,7 @@ import com.davincicell.transaction.model.TransactionModel;
 import com.davincicell.transaction.response.DashResponse;
 import com.davincicell.transaction.service.TransactionService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/transactions")
 @SecurityRequirement(name = "bearerAuth")
 public class Gate {
 
@@ -23,7 +25,7 @@ public class Gate {
         this.service = service;
     }
 
-    @GetMapping("/")
+    @GetMapping
     public ResponseEntity<DashResponse> dashboard() {
         return new ResponseEntity<>(service.dash(), HttpStatus.OK);
     }
@@ -35,13 +37,13 @@ public class Gate {
     }
 
     @GetMapping("/allTransactions")
-    public ResponseEntity<List<Transaction>> getAllTransactions() {
-        return new ResponseEntity<> (service.getAllTransactions(), HttpStatus.OK);
+    public ResponseEntity<Page<Transaction>> getAllTransactions(@RequestParam int page, @RequestParam int size) {
+        return new ResponseEntity<> (service.getAllTransactions(page, size), HttpStatus.OK);
     }
 
-    @GetMapping("/transactions")
-    public ResponseEntity<Map<String, Object>> getExpenses(@RequestParam TransactionType type) {
-        return new ResponseEntity<> (service.getTransactions(type), HttpStatus.OK);
+    @GetMapping("/actions")
+    public ResponseEntity<Map<String, Object>> getTransactions(@RequestParam TransactionType type, @RequestParam int page, @RequestParam int size) {
+        return new ResponseEntity<> (service.getTransactions(type, page, size), HttpStatus.OK);
     }
 
     @PutMapping("/updateTransaction/{id}")

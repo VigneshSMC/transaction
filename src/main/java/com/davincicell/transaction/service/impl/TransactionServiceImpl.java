@@ -12,6 +12,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -68,15 +71,16 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public List<Transaction> getAllTransactions() {
-        return repo.findByUser(getUserFromToken());
+    public Page<Transaction> getAllTransactions(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return repo.findByUser(getUserFromToken(), pageable);
     }
 
     @Override
-    public Map<String, Object> getTransactions(TransactionType type) {
+    public Map<String, Object> getTransactions(TransactionType type, int page, int size) {
         List<Transaction> transactions = new ArrayList<>();
         BigDecimal total = new BigDecimal("0.0");
-        for (Transaction action : getAllTransactions()) {
+        for (Transaction action : getAllTransactions(page, size)) {
             if (type.getType().equals(action.getType())) {
                 transactions.add(action);
                 total = total.add(action.getAmount());
